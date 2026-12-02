@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Altimeter } from "@/components/Altimeter"
 import { Footer } from "@/components/Footer"
 import { IataCard } from "@/components/IataCard"
 import { PriceChart } from "@/components/PriceChart"
@@ -31,6 +32,7 @@ export default function App({ today = new Date() }: { today?: Date }) {
       <StatusBar market={market ?? null} today={today} loading={market === undefined} />
       <main>
         <Simulator />
+        <Altimeter />
         {market && <PriceChart market={market} />}
         <IataCard iata={iata} />
       </main>
