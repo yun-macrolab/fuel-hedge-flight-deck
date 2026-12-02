@@ -1,0 +1,9 @@
+{
+ "schema": 1,
+ "checked_at": "2026-12-02T08:53:06Z",
+ "feeds": {
+  "eia": "ok",
+  "h10": "ok",
+  "iata": "off"
+ }
+}
