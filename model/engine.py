@@ -53,6 +53,9 @@ class Strategy:
     put: bool = False
     r1: float = 0.0             # ① $197.4 콜 비율
     premium_krw: float = 0.0    # 체결 시 선지급(원), 첫 달에 더함
+    q_mult: float = 1.0         # 콜·풋 명목 배율(1.0 = Term Sheet 117만 bbl)
+    put_k: tuple[float, float] | None = None   # 풋스프레드 행사가(원/bbl), None이면 Term Sheet 값
+    zero_cost: bool = True      # B안: α*가 탐색 구간 안에서 풀렸는지(아니면 남는 프리미엄을 선지급)
 
 
 class Model:
@@ -166,22 +169,27 @@ class Model:
             if g.k2_cap_safe: K2[obs] = min(K2[obs], g.safe_krw)
         return K1, K2, base
 
-    def gap_premium(self, alpha, sig_call, sig_put):
+    def _put_k(self, put_k):
+        g = self.inp.gap
+        return (g.put_k1, g.put_k2) if put_k is None else (put_k[0], put_k[1])
+
+    def gap_premium(self, alpha, sig_call, sig_put, q_mult=1.0, put_k=None):
         """A안 콜스프레드 프리미엄과 B안 풋스프레드 수취(억원), 체결일 Black-76(행사가는 FX0로 USD 환산)."""
         K1, K2, _ = self.fixed_strikes(alpha)
-        g = self.inp.gap; cs = 0.0; ps = 0.0; FX0 = self.FX0; rf = self.inp.rf
+        pk1, pk2 = self._put_k(put_k)
+        cs = 0.0; ps = 0.0; FX0 = self.FX0; rf = self.inp.rf
         for obs in range(11):
             T_start = max(1 / 365, (month_start(obs) - self.inp.val_date).days / 365.0); T = T_start + 1 / 12
             F = self.FWD[obs]
             sc = sigma_eff(sig_call, T_start, T); sp = sigma_eff(sig_put, T_start, T)
             c = black76(F, K1[obs] / FX0, sc, T, rf) - black76(F, K2[obs] / FX0, sc, T, rf)
-            p = black76(F, g.put_k1 / FX0, sp, T, rf, put=True) - black76(F, g.put_k2 / FX0, sp, T, rf, put=True)
-            cs += c * self.Q_OBS[obs] * FX0 / 1e8; ps += p * self.Q_PUT_OBS[obs] * FX0 / 1e8
+            p = black76(F, pk1 / FX0, sp, T, rf, put=True) - black76(F, pk2 / FX0, sp, T, rf, put=True)
+            cs += c * (self.Q_OBS[obs] * q_mult) * FX0 / 1e8; ps += p * (self.Q_PUT_OBS[obs] * q_mult) * FX0 / 1e8
         return cs, ps
 
-    def solve_alpha(self, sig_call, sig_put, lo=1.0, hi=1.6):
-        """콜스프레드 프리미엄 = 풋스프레드 수취가 되는 α. 반환 (α, 구간 안에서 풀렸는지)."""
-        f = lambda a: self.gap_premium(a, sig_call, sig_put)[0] - self.gap_premium(a, sig_call, sig_put)[1]
+    def solve_alpha(self, sig_call, sig_put, lo=1.0, hi=1.6, put_k=None):
+        """콜스프레드 프리미엄 = 풋스프레드 수취가 되는 α. 반환 (α, 구간 안에서 풀렸는지). 수량 배율과 무관."""
+        f = lambda a: self.gap_premium(a, sig_call, sig_put, put_k=put_k)[0] - self.gap_premium(a, sig_call, sig_put, put_k=put_k)[1]
         if f(lo) < 0: return lo, False
         if f(hi) > 0: return hi, False
         for _ in range(40):
@@ -190,9 +198,10 @@ class Model:
             else: hi = mid
         return 0.5 * (lo + hi), True
 
-    def gap_flows(self, paths, pavg, fx, dm_i, dm_d, alpha, put):
+    def gap_flows(self, paths, pavg, fx, dm_i, dm_d, alpha, put, q_mult=1.0, put_k=None):
         """고정 행사가 A안/B안 월별 현금흐름(원). 반환: 수취, 풋지급, 유효수량, 초과헤지 콜·풋(bbl)."""
         n = paths.shape[0]; g = self.inp.gap; NH = self.NH
+        pk1, pk2 = self._put_k(put_k)
         K1f, K2f, _ = self.fixed_strikes(alpha)
         K1 = np.broadcast_to(K1f, (n, 12)).copy(); K2 = np.broadcast_to(K2f, (n, 12)).copy()
         rec = np.zeros((n, 12)); pay = np.zeros((n, 12)); qeff = np.zeros((n, 12)); over = np.zeros((n, 12)); over_put = np.zeros((n, 12))
@@ -200,15 +209,25 @@ class Model:
             col = NH + obs; bm = col + 1
             is_peak = (obs + 2) in g.peak_months
             red = ((1 - (g.reduce_pct_peak if is_peak else g.reduce_pct)) if dm_i[bm] < g.reduce_trigger else 1.0)
-            q = self.Q_OBS[obs] * red; qp = (self.Q_PUT_OBS[obs] * red) if put else 0.0
+            q = (self.Q_OBS[obs] * q_mult) * red; qp = ((self.Q_PUT_OBS[obs] * q_mult) * red) if put else 0.0
             fuel_krw = pavg[:, col] * fx[col]
             rec[:, obs] = np.clip(fuel_krw - K1[:, obs], 0, K2[:, obs] - K1[:, obs]) * q
             if put:
-                pay[:, obs] = np.clip(g.put_k1 - fuel_krw, 0, g.put_k1 - g.put_k2) * qp
+                pay[:, obs] = np.clip(pk1 - fuel_krw, 0, pk1 - pk2) * qp
             qeff[:, obs] = q
             cons = self.CONS_M[obs] * (0.875 * dm_i[bm] + 0.125 * dm_d[bm])
             over[:, obs] = max(0.0, q - cons); over_put[:, obs] = max(0.0, qp - cons)
         return rec, pay, qeff, over, over_put
+
+    def max_receipt(self, alpha, q_mult=1.0):
+        """갭 커버 최대 수취(억원) = Σ(K2 − K1) × 수량."""
+        K1, K2, _ = self.fixed_strikes(alpha)
+        return float(sum((K2[o] - K1[o]) * self.Q_OBS[o] * q_mult for o in range(11)) / 1e8)
+
+    def max_put_pay(self, q_mult=1.0, put_k=None):
+        """풋스프레드 최대 지급(억원) = (풋 K1 − K2) × 풋 수량 합."""
+        pk1, pk2 = self._put_k(put_k)
+        return float((pk1 - pk2) * self.Q_PUT_OBS.sum() * q_mult / 1e8)
 
     # ---- ① $197.4 콜 ----
     def pay1(self, pavg, fx, r1):
@@ -236,7 +255,7 @@ class Model:
         for s in strategies:
             rec = np.zeros((n, 12)); pay = np.zeros((n, 12)); prem = np.zeros((n, 12))
             if s.kind == "gap":
-                rec, pay, _, _, _ = self.gap_flows(paths, pavg, fx, dm_i, dm_d, s.alpha, s.put)
+                rec, pay, _, _, _ = self.gap_flows(paths, pavg, fx, dm_i, dm_d, s.alpha, s.put, s.q_mult, s.put_k)
                 if s.r1:
                     rec = rec + self.pay1(pavg, fx, s.r1)
             prem[:, 0] += s.premium_krw
@@ -251,3 +270,24 @@ class Model:
                      put_pay_mean=float(pay.sum(axis=1).mean() / 1e8), annual=annual)
             out.append(r)
         return out
+
+
+def make_strategy(model: Model, structure: Literal["none", "A", "B"], q_mult: float = 1.0, alpha: float = 1.20,
+                  put_k: tuple[float, float] = (130_000, 110_000), r1: float = 0.0) -> Strategy:
+    """화면의 한 칸(구조 × 계약 축)을 전략으로. 가격결정 변동성: 콜 vol_quote, 풋 vol_mid − margin."""
+    if structure == "none":
+        return Strategy(id="none", kind="none")
+    inp = model.inp
+    sig_q, sig_put = inp.vol_quote, inp.vol_mid - inp.margin
+    prem1 = model.prem1_total_krw(r1, sig_q) if r1 else 0.0
+    if structure == "A":
+        cs, _ = model.gap_premium(alpha, sig_q, sig_put, q_mult=q_mult)
+        return Strategy(id=f"A-q{q_mult:.1f}-a{alpha:.2f}-r{r1:.1f}", kind="gap", alpha=alpha, put=False, r1=r1,
+                        premium_krw=cs * 1e8 + prem1, q_mult=q_mult)
+    if structure == "B":
+        a, ok = model.solve_alpha(sig_q, sig_put, put_k=put_k)
+        cs, ps = model.gap_premium(a, sig_q, sig_put, q_mult=q_mult, put_k=put_k)
+        k1, k2 = int(round(put_k[0] / 10_000)), int(round(put_k[1] / 10_000))
+        return Strategy(id=f"B-q{q_mult:.1f}-p{k1}-{k2}-r{r1:.1f}", kind="gap", alpha=a, put=True, r1=r1,
+                        premium_krw=max(0.0, cs - ps) * 1e8 + prem1, q_mult=q_mult, put_k=(put_k[0], put_k[1]), zero_cost=ok)
+    raise ValueError(f"알 수 없는 구조: {structure}")
