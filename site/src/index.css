@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* 조종석 다크 테마 — 단일 테마(라이트 모드 없음) */
+@theme {
+  --color-deck: #0b0f19;
+  --color-panel: #111827;
+  --color-line: #1f2937;
+  --color-ink: #e5e7eb;
+  --color-dim: #94a3b8;
+  --color-mint: #5eead4;
+  --color-amber: #fbbf24;
+  --color-up: #34d399;
+  --color-down: #fb7185;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-deck);
+  color: var(--color-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
