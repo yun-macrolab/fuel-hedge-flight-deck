@@ -1,0 +1,257 @@
+{
+ "schema": 1,
+ "months": [
+  {
+   "month": "2025-09",
+   "stage": 6,
+   "zone_usd": [
+    9,
+    11,
+    15,
+    17,
+    20,
+    22
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000600",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000599"
+  },
+  {
+   "month": "2025-10",
+   "stage": 6,
+   "zone_usd": [
+    9,
+    11,
+    15,
+    17,
+    20,
+    22
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000625",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000617"
+  },
+  {
+   "month": "2025-11",
+   "stage": 6,
+   "zone_usd": [
+    9,
+    11,
+    15,
+    17,
+    20,
+    22
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000635",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000632"
+  },
+  {
+   "month": "2025-12",
+   "stage": 7,
+   "zone_usd": [
+    11,
+    14,
+    17,
+    20,
+    22,
+    25
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000656",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000645"
+  },
+  {
+   "month": "2026-01",
+   "stage": 7,
+   "zone_usd": [
+    11,
+    14,
+    17,
+    20,
+    22,
+    25
+   ],
+   "dom_krw_net": 10000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000665",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000662"
+  },
+  {
+   "month": "2026-02",
+   "stage": 5,
+   "zone_usd": [
+    8,
+    9,
+    12,
+    14,
+    16,
+    18
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000676",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000672"
+  },
+  {
+   "month": "2026-03",
+   "stage": 6,
+   "zone_usd": [
+    9,
+    11,
+    15,
+    17,
+    20,
+    22
+   ],
+   "dom_krw_net": 6000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000680",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000679"
+  },
+  {
+   "month": "2026-04",
+   "stage": 18,
+   "zone_usd": [
+    29,
+    37,
+    44,
+    53,
+    60,
+    68
+   ],
+   "dom_krw_net": 7000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000690",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000688"
+  },
+  {
+   "month": "2026-05",
+   "stage": 33,
+   "zone_usd": [
+    52,
+    66,
+    80,
+    95,
+    107,
+    126
+   ],
+   "dom_krw_net": 31000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000703",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000699"
+  },
+  {
+   "month": "2026-06",
+   "stage": 27,
+   "zone_usd": [
+    43,
+    54,
+    66,
+    79,
+    89,
+    103
+   ],
+   "dom_krw_net": 31000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000716",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000711"
+  },
+  {
+   "month": "2026-07",
+   "stage": 19,
+   "zone_usd": [
+    30,
+    38,
+    46,
+    55,
+    62,
+    72
+   ],
+   "dom_krw_net": 22000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000729",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000724"
+  },
+  {
+   "month": "2026-08",
+   "stage": 14,
+   "zone_usd": [
+    22,
+    28,
+    34,
+    40,
+    45,
+    52
+   ],
+   "dom_krw_net": 15000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000739",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000735"
+  },
+  {
+   "month": "2026-09",
+   "stage": 21,
+   "zone_usd": [
+    33,
+    42,
+    50,
+    60,
+    68,
+    79
+   ],
+   "dom_krw_net": 19000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000751",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000747"
+  },
+  {
+   "month": "2026-10",
+   "stage": 23,
+   "zone_usd": [
+    37,
+    47,
+    57,
+    68,
+    76,
+    87
+   ],
+   "dom_krw_net": 20000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000762",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000760"
+  },
+  {
+   "month": "2026-11",
+   "stage": 27,
+   "zone_usd": [
+    43,
+    54,
+    66,
+    79,
+    89,
+    103
+   ],
+   "dom_krw_net": 23000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000814",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000781"
+  },
+  {
+   "month": "2026-12",
+   "stage": 25,
+   "zone_usd": [
+    40,
+    51,
+    61,
+    73,
+    82,
+    95
+   ],
+   "dom_krw_net": 23000,
+   "notice": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000890",
+   "notice_dom": "https://www.jejuair.net/ko/customerServiceCenter/noticeDetail.do?billboardNo=0000000881"
+  }
+ ],
+ "latest": "2026-12",
+ "rule": {
+  "start_cents": 150,
+  "step_cents": 10,
+  "max_stage": 33,
+  "cap_usd_bbl": 197.4,
+  "window": "전전월 16일~전월 15일"
+ },
+ "sources": [
+  "제주항공 유류할증료 공지(발권월별, 한국 출발 6구간 USD·국내선 KRW)",
+  "단계 규칙: 싱가포르 항공유(MOPS) 월평균 150¢/gal부터 10¢마다 1단계, 최대 33단계"
+ ]
+}
