@@ -65,3 +65,15 @@ def test_monte_carlo_base_set_matches_team(run, prefix):
     for k, ok in FIELDS.items():
         assert ours[ok] == pytest.approx(team[k], **APPROX), k
     assert ours["exceed"]["1000"] == pytest.approx(team["초과확률_1000"], **APPROX)
+
+
+def test_public_params_plus_team_market_inputs_rebuild_team_inputs():
+    """params_v4c.json(공개 매개변수) + 팀의 빠진 5개 키 = 팀 INPUTS 그대로."""
+    from model.inputs import from_team_v4
+    from model.public import params_to_team_dict
+
+    team = team_inputs()
+    params = json.loads((Path(__file__).resolve().parents[2] / "model" / "params_v4c.json").read_text(encoding="utf-8"))
+    d = params_to_team_dict(params)
+    d.update({k: team[k] for k in ("fwd_2027", "fwd_2028", "hist_2026", "basis_known", "FX")})
+    assert from_team_v4(d) == from_team_v4(team)
