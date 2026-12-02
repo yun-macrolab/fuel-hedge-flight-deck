@@ -1,3 +1,4 @@
+import os
 import json
 import subprocess
 import sys
@@ -101,7 +102,7 @@ def test_repo_mode_ignores_tool_config_and_code(tmp_path):
 
 def test_repo_mode_passes_on_this_repository():
     files = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
-    assert check_repo(REPO, files, {}) == []
+    assert check_repo(REPO, files, os.environ) == []  # 저장소 실제 IATA 스위치(CI는 vars.IATA_ENABLED)를 따른다
 
 
 def test_cli_repo_flag_exit_code():
