@@ -58,3 +58,14 @@ def public_inputs(params: Mapping, market: Mapping, steo: Mapping, anchor_month:
             "scale": anchor_level / steo_bbl[anchor_month], "fx": float(usdkrw["krw"]), "fx_date": usdkrw["date"],
             "hist_source": hist_source, "fwd_avg_2027": sum(fwd27) / 12}
     return from_team_v4(d), prov
+
+
+def load_public_inputs(root=None) -> tuple[Inputs, dict]:
+    """저장소의 공개 파일로 판 입력 조립: model/params_v4c.json, site/public/data/market.json, model/data/steo_*.json(최신)."""
+    import json
+    from pathlib import Path
+
+    root = Path(root) if root else Path(__file__).resolve().parents[1]
+    read = lambda p: json.loads(p.read_text(encoding="utf-8"))
+    steo_path = sorted((root / "model" / "data").glob("steo_*.json"))[-1]
+    return public_inputs(read(root / "model" / "params_v4c.json"), read(root / "site" / "public" / "data" / "market.json"), read(steo_path))
