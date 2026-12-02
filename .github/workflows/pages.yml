@@ -1,0 +1,100 @@
+# 시세 갱신 → 빌드 → GitHub Pages 배포
+# GITHUB_TOKEN으로 한 push는 다른 워크플로를 깨우지 않으므로 세 단계를 한 워크플로에 둔다.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 23 * * 3" # 목 08:00 KST, EIA 수요일 공표 뒤
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    env:
+      IATA_ENABLED: ${{ vars.IATA_ENABLED }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - id: upd
+        name: 시세 갱신
+        continue-on-error: true
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: python -m pipeline.update --out site/public/data
+      - name: 권리 검사
+        run: python -m pipeline.rights_check site/public/data
+      # 권리 검사를 통과했을 때만 커밋한다(갱신 실패는 continue-on-error라 여기까지 온다: status.json 실패 기록을 남김)
+      - name: 데이터 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/public/data
+          if git diff --cached --quiet; then
+            echo "바뀐 데이터 없음"
+          else
+            git commit -m "data: 시세 갱신 $(TZ=Asia/Seoul date +%F)"
+            git push
+          fi
+      - name: 갱신 실패 알림
+        if: steps.upd.outcome == 'failure'
+        run: |
+          cat site/public/data/status.json
+          echo "::error::시세 갱신 일부 실패 — 직전 market.json 유지"
+          exit 1
+
+  build:
+    needs: update
+    if: always() && (needs.update.result == 'success' || needs.update.result == 'skipped' || needs.update.result == 'failure')
+    runs-on: ubuntu-latest
+    env:
+      IATA_ENABLED: ${{ vars.IATA_ENABLED }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # update가 방금 커밋한 데이터 포함
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - run: npm --prefix site ci
+      - run: npm --prefix site test -- --run
+      - run: npm --prefix site run build
+      - name: 권리 검사(배포본)
+        run: |
+          python -m pipeline.rights_check site/public/data
+          python -m pipeline.rights_check site/dist/data
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    # 위쪽 update가 skipped/failure여도 build가 성공했으면 배포(기본 조건은 조상 job 상태 때문에 건너뜀)
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
