@@ -83,18 +83,29 @@ def run_scenario(model: Model, strategies: list[Strategy], vol: int, jump: int, 
             "edges": edges, "results": results}
 
 
+def _md(iso: str | None) -> str:
+    return f"{int(iso[5:7])}/{int(iso[8:10])}" if iso else "?"
+
+
 def conditions(prov: dict, inp: Inputs, version: str, n_paths: int) -> list[str]:
     fx = f"{prov['fx']:,.2f}"
+    anchor = f"{_md(prov.get('anchor_first'))}~{_md(prov.get('anchor_last'))} 평균({prov.get('anchor_obs', '?')}일)"
     return [
         f"선도경로: EIA 단기 에너지 전망(STEO) {prov['steo_release']}호의 항공유(정유사 재판매가) 2027년 월별 전망 모양을 "
-        f"{prov['anchor_month']} 걸프연안 현물 월평균(${prov['anchor_level']:.1f}/bbl)에 맞춰 옮겼다(배율 {prov['scale']:.3f}). "
+        f"걸프연안 현물 {prov['anchor_month'][:4]}년 {anchor} ${prov['anchor_level']:.1f}/bbl에 맞춰 옮겼다(배율 {prov['scale']:.3f}). "
         f"2027년 평균 ${prov['fwd_avg_2027']:.1f}/bbl. 팀 발표는 싱가포르 선물 기반 합성 커브라 숫자가 다르다.",
-        "MOPS(싱가포르) 대용: 걸프연안 경로 + 아시아 프리미엄(+$0/+$20/+$40 per bbl). 2026년 월평균 기준 두 시장 차이는 보도 기준 "
-        "−$14~+$40였다. 걸프연안 자료로 잡은 변동성·점프는 아시아 급등을 과소평가할 수 있다.",
+        "예산과 체결 조건: 예산은 이 선도경로(아시아 프리미엄 +$0)를 그대로 따를 때의 급유월 순연료비다. 행사가·프리미엄·① 콜 가격도 "
+        "+$0 기준으로 체결일에 정한다. 아시아 프리미엄(+$20·+$40)은 체결 뒤 실현 가격(2027년 1월부터)에만 더하는 충격이라, "
+        "프리미엄이 커져도 선지급은 그대로이고 수취와 예산 초과가 커진다. 2026년 실적 구간은 바꾸지 않는다.",
+        "MOPS(싱가포르) 대용: 걸프연안 경로 + 아시아 프리미엄(+$0/+$20/+$40 per bbl). 팀 조사 C에서 항공사 유류할증료 공문에 실린 "
+        "MOPS 월평균과 같은 달 EIA 걸프연안 월평균(https://www.eia.gov/dnav/pet/hist/EER_EPJK_PF4_RGC_DPGD.htm)을 비교하면 "
+        "2025년 평균 약 −$2.5, 2026년 3~4월 +$35~+40, 5~10월 −$3~−15였다. 걸프연안 자료로 잡은 변동성·점프는 아시아 급등을 과소평가할 수 있다.",
         "2026년 7~12월 수준은 EIA 걸프연안 현물 월평균(관측이 모자란 달은 옮긴 STEO 값). 실제 할증료 산정 MOPS가 더 높았던 달이 있어 "
         "2027년 초 할증료 단계가 공지보다 낮게 계산될 수 있다.",
         f"환율: 연준 H.10 {fx}원({prov['fx_date']} 관측)으로 고정. 팀 발표는 1,330원.",
-        "변동성 36/53/77%와 급등 점프(연 0.5회·중앙값 +57%·반감기 3개월): 팀 조사 E·G(EIA 걸프연안 항공유 일별 1990~2026).",
+        "변동성 36/53/77%: 팀 v4 모델의 낙관·기본·보수 값(팀 조사 E의 EIA 걸프연안 일별 변동성 분석 바탕). 급등 점프(연 0.5회·중앙값 +57%·"
+        "반감기 3개월)는 가정이며, 팀 조사 G가 1990~2026 EIA 걸프연안 일별 자료에서 센 급등(60영업일 안 +40% 이상, 연 0.6회·중앙값 +62%) "
+        "범위 안임을 확인했다.",
         "소비량·유류할증료 단계표·구간별 여객·수요 반응 계수: 팀 순노출 v4(제주항공 DART 공시·항공사 공지·항공정보포털 통계).",
         f"가격결정: Black-76, 콜 변동성 {inp.vol_quote:.0%}(호가 가정)·풋 {inp.vol_mid - inp.margin:.0%}, 무위험금리 {inp.rf:.1%}(가정), "
         f"체결 {inp.val_date.isoformat()}. B안의 행사가 계수 α*는 콜스프레드 프리미엄 = 풋스프레드 수취(제로코스트)가 되도록 계산.",

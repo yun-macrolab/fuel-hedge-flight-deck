@@ -16,7 +16,7 @@ import {
 } from "@/lib/sim"
 import { SimConditions } from "./SimConditions"
 import { SimControls } from "./SimControls"
-import { SimResults } from "./SimResults"
+import { SimResults, SimSummary } from "./SimResults"
 
 function SimBody({ manifest }: { manifest: SimManifest }) {
   const d = manifest.defaults
@@ -41,7 +41,8 @@ function SimBody({ manifest }: { manifest: SimManifest }) {
     const file = manifest.scenarios.find((s) => s.id === sid)?.file
     const p = file ? loadSimScenario(file) : Promise.resolve(null)
     p.then((data) => {
-      cache.current.set(sid, data)
+      // 성공한 파일만 캐시: 일시 오류는 다음에 이 시나리오로 돌아올 때 다시 받는다
+      if (data) cache.current.set(sid, data)
       if (alive) setLoaded({ id: sid, data })
     })
     return () => {
@@ -50,9 +51,16 @@ function SimBody({ manifest }: { manifest: SimManifest }) {
   }, [sid, manifest])
 
   const data = loaded && loaded.id === sid ? loaded.data : undefined
-  const ids = { A: strategyId("A", axesA, axesB), B: strategyId("B", axesA, axesB) }
+  const ids = {
+    A: strategyId("A", axesA, axesB),
+    B: strategyId("B", axesA, axesB),
+    A0: strategyId("A", { ...axesA, r1: 0 }, axesB),
+    B0: strategyId("B", axesA, { ...axesB, r1: 0 }),
+  }
   return (
-    <div className="mt-8 grid gap-4 text-left sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <>
+    <SimSummary data={data} structure={structure} ids={ids} threshold={threshold} />
+    <div className="mt-6 grid gap-4 text-left sm:mt-8 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <SimControls
         manifest={manifest}
         structure={structure}
@@ -71,6 +79,7 @@ function SimBody({ manifest }: { manifest: SimManifest }) {
         <SimConditions manifest={manifest} />
       </div>
     </div>
+    </>
   )
 }
 

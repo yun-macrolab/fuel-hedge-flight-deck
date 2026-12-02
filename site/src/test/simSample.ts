@@ -26,6 +26,10 @@ export const SIM_MANIFEST = {
     { id: "none", structure: "none", q_mult: null, alpha: null, put: null, r1: null, zero_cost: true },
     { id: "A-q1.0-a1.20-r1.0", structure: "A", q_mult: 1.0, alpha: 1.2, put: null, r1: 1.0, zero_cost: true },
     { id: "A-q1.5-a1.20-r1.0", structure: "A", q_mult: 1.5, alpha: 1.2, put: null, r1: 1.0, zero_cost: true },
+    { id: "A-q1.0-a1.20-r0.0", structure: "A", q_mult: 1.0, alpha: 1.2, put: null, r1: 0.0, zero_cost: true },
+    { id: "A-q1.5-a1.20-r0.0", structure: "A", q_mult: 1.5, alpha: 1.2, put: null, r1: 0.0, zero_cost: true },
+    { id: "B-q1.0-p13-11-r0.0", structure: "B", q_mult: 1.0, alpha: 1.26, put: [130000, 110000], r1: 0.0, zero_cost: true },
+    { id: "B-q1.0-p12-10-r0.0", structure: "B", q_mult: 1.0, alpha: 1.6, put: [120000, 100000], r1: 0.0, zero_cost: false },
     { id: "B-q1.0-p13-11-r1.0", structure: "B", q_mult: 1.0, alpha: 1.26, put: [130000, 110000], r1: 1.0, zero_cost: true },
     { id: "B-q1.0-p12-10-r1.0", structure: "B", q_mult: 1.0, alpha: 1.6, put: [120000, 100000], r1: 1.0, zero_cost: false },
   ],
@@ -45,6 +49,11 @@ export const SIM_P0 = {
     "A-q1.5-a1.20-r1.0": res({ p95: 601, premium: 300, receipt_mean: 270, receipt_max: 360, alpha: 1.2 }),
     "B-q1.0-p13-11-r1.0": res({ p95: 630, premium: 231, receipt_mean: 229, put_pay_mean: 26, put_pay_max: 201, alpha: 1.26 }),
     "B-q1.0-p12-10-r1.0": res({ p95: 640, premium: 300, receipt_mean: 230, put_pay_mean: 20, put_pay_max: 201, alpha: 1.6, zero_cost: false }),
+    // ① 없는 같은 칸(같은 경로): 콜스프레드 몫과 ① 몫을 나눌 때 쓴다
+    "A-q1.0-a1.20-r0.0": res({ p95: 1529, premium: 45, receipt_mean: 44, receipt_max: 240, alpha: 1.2 }),
+    "A-q1.5-a1.20-r0.0": res({ p95: 1480, premium: 67, receipt_mean: 66, receipt_max: 360, alpha: 1.2 }),
+    "B-q1.0-p13-11-r0.0": res({ p95: 1572, premium: 0, receipt_mean: 23, put_pay_mean: 26, put_pay_max: 201, alpha: 1.26 }),
+    "B-q1.0-p12-10-r0.0": res({ p95: 1590, premium: 69, receipt_mean: 20, put_pay_mean: 20, put_pay_max: 201, alpha: 1.6, zero_cost: false }),
   },
 }
 

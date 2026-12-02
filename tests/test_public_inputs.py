@@ -45,3 +45,35 @@ def test_public_inputs_rules():
     assert inp.hist_2026[2] == pytest.approx((3.0 + 2 / 100) * 42 * scale)   # 2026-09 관측 9개 → STEO 대체
     assert prov["hist_source"]["2026-09"] != prov["hist_source"]["2026-07"]
     assert inp.gap.alpha == PARAMS["gap"]["alpha"] and inp.n_paths == PARAMS["n_paths"]
+
+
+# --- 판 입력 고정(최종 리뷰 Important 3): 판은 site/public/data/market.json(매주 바뀜)이 아니라 고정 스냅숏에서 다시 만든다 ---
+import shutil
+
+from model.public import load_public_inputs, market_snapshot, public_inputs_from_snapshot
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_snapshot_round_trip():
+    a = public_inputs(PARAMS, fake_market(), fake_steo(), anchor_month="2026-11")
+    b = public_inputs_from_snapshot(PARAMS, market_snapshot(fake_market(), anchor_month="2026-11"), fake_steo())
+    assert a[0] == b[0] and a[1] == b[1]
+    assert a[1]["anchor_obs"] == 15 and a[1]["anchor_first"] == "2026-11-01" and a[1]["anchor_last"] == "2026-11-15"
+
+
+def test_load_public_inputs_uses_frozen_snapshot(tmp_path):
+    (tmp_path / "model" / "data").mkdir(parents=True)
+    shutil.copy(ROOT / "model" / "params_v4c.json", tmp_path / "model" / "params_v4c.json")
+    (tmp_path / "model" / "data" / "steo_2026-11.json").write_text(json.dumps(fake_steo()), encoding="utf-8")
+    (tmp_path / "model" / "data" / "market_snapshot.json").write_text(json.dumps(market_snapshot(fake_market())), encoding="utf-8")
+    inp, prov = load_public_inputs(tmp_path)          # site/public/data/market.json 없이도 된다
+    assert inp.FX == 1400.0 and prov["anchor_obs"] == 15
+
+
+def test_repo_snapshot_reproduces_v1_manifest():
+    inp, prov = load_public_inputs()
+    man = json.loads((ROOT / "site" / "public" / "data" / "sim" / "v1" / "manifest.json").read_text(encoding="utf-8"))
+    assert prov["fx"] == man["inputs"]["fx"] and prov["anchor_level"] == pytest.approx(man["inputs"]["anchor_level"], rel=1e-12)
+    assert [round(x, 2) for x in inp.hist_2026] == man["inputs"]["hist_2026"]
+    assert [round(x, 2) for x in inp.fwd[:12]] == man["inputs"]["fwd_2027"]

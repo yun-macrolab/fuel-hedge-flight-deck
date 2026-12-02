@@ -11,7 +11,8 @@ from pipeline.rights_check import FORBIDDEN_NAME_PARTS
 SMALL_AXES = {"A": {"q_mult": [1.0], "alpha": [1.20], "r1": [0.0, 1.0]},
               "B": {"q_mult": [1.0], "put": [[130_000, 110_000]], "r1": [1.0]},
               "scenario": {"vol": [53], "jump": [0, 1], "premium": [0, 20]}}
-FAKE_PROV = {"steo_release": "2026-11", "anchor_month": "2026-11", "anchor_level": 100.0, "scale": 0.98, "fx": 1300.0,
+FAKE_PROV = {"steo_release": "2026-11", "anchor_month": "2026-11", "anchor_level": 100.0, "anchor_obs": 17,
+             "anchor_first": "2026-11-02", "anchor_last": "2026-11-24", "scale": 0.98, "fx": 1300.0,
              "fx_date": "2026-11-23", "hist_source": {}, "fwd_avg_2027": 100.0}
 
 
@@ -66,3 +67,12 @@ def test_build_writes_manifest_and_files(fake_inputs, tmp_path):
     assert len(man["conditions"]) >= 8 and "STEO" in text and "H.10" in text and "아시아 프리미엄" in text
     assert man["inputs"]["fx"] == 1300.0 and len(man["inputs"]["fwd_2027"]) == 12 and len(man["inputs"]["hist_2026"]) == 6
     assert not any(part in f.lower() for f in files + ["manifest.json"] for part in FORBIDDEN_NAME_PARTS)
+
+
+def test_conditions_state_budget_premium_timing_and_sources(fake_inputs):
+    from model.grid import conditions
+    text = " ".join(conditions(FAKE_PROV, fake_inputs(), "vtest", 300))
+    assert "11/2~11/24 평균(17일)" in text                       # 기준월이 부분 월이면 그대로 밝힌다
+    assert "예산" in text and "+$0" in text and "체결 뒤" in text   # 예산 정의와 프리미엄 충격 시점
+    assert "가정" in text and "연 0.6회" in text                   # 점프는 통계로 확인한 가정
+    assert "공문" in text and "eia.gov" in text                    # 아시아 프리미엄 범위의 근거

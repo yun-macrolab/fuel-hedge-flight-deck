@@ -5,10 +5,15 @@ import { Simulator } from "./Simulator"
 
 afterEach(() => vi.unstubAllGlobals())
 
-function stub({ p20 = true } = {}) {
+function stub({ p20 = true, p20FailsOnce = false } = {}) {
+  let failed = false
   const body = (url: string) => {
     if (url.endsWith("manifest.json")) return SIM_MANIFEST
     if (url.endsWith("v53-j0-p0.json")) return SIM_P0
+    if (url.endsWith("v53-j0-p20.json") && p20FailsOnce && !failed) {
+      failed = true
+      return null
+    }
     if (url.endsWith("v53-j0-p20.json") && p20) return SIM_P20
     return null
   }
@@ -28,7 +33,10 @@ test("renders default A", async () => {
   expect(await screen.findByText("620")).toBeInTheDocument()
   expect(screen.getByRole("radio", { name: /A안/ })).toHaveAttribute("aria-checked", "true")
   expect(within(tile("P95 초과 비용")).getByText("620")).toBeInTheDocument()
-  expect(within(tile("비용")).getByText(/선지급 275억/)).toBeInTheDocument()
+  // 비용·수취를 콜스프레드 몫과 ① 몫으로 나눈다(① 없는 같은 칸과의 차이)
+  expect(within(tile("비용")).getByText("콜스프레드 45억 + ① 230억")).toBeInTheDocument()
+  expect(within(tile("평균 수취")).getByText("갭 커버 44억(최대 240억) + ① 206억")).toBeInTheDocument()
+  expect(within(tile("P95 초과 비용")).getByText(/① 없이 1,529억/)).toBeInTheDocument()
   expect(screen.getByText("할증료가 막지 못하는 구간, 얼마를 내고 어디까지 막을까?")).toBeInTheDocument()
 })
 
@@ -38,7 +46,7 @@ test("switching to B shows put cost", async () => {
   await screen.findByText("620")
   fireEvent.click(screen.getByRole("radio", { name: /B안/ }))
   expect(within(tile("P95 초과 비용")).getByText("630")).toBeInTheDocument()
-  expect(within(tile("비용")).getByText(/최대 지급 201억/)).toBeInTheDocument()
+  expect(within(tile("비용")).getByText("최대 지급 201억 · 평균 지급 26억 · ① 선지급 231억")).toBeInTheDocument()
 })
 
 test("non-zero-cost B shows residual", async () => {
@@ -47,7 +55,8 @@ test("non-zero-cost B shows residual", async () => {
   await screen.findByText("620")
   fireEvent.click(screen.getByRole("radio", { name: /B안/ }))
   press("풋 매도 행사가", "12/10만")
-  expect(within(tile("비용")).getByText(/제로코스트 아님: 선지급 300억/)).toBeInTheDocument()
+  expect(within(tile("비용")).getByText("제로코스트 아님: 콜스프레드 잔여 69억")).toBeInTheDocument()
+  expect(within(tile("비용")).getByText(/① 선지급 231억/)).toBeInTheDocument()
 })
 
 test("axes persist per structure", async () => {
@@ -105,4 +114,23 @@ test("manifest failure keeps title and disclaimer", async () => {
   render(<Simulator />)
   expect(await screen.findByText("시뮬레이터 자료를 불러오지 못했습니다")).toBeInTheDocument()
   expect(screen.getByText("교육용 예시 · 투자 권유 아님 · 제주항공과 무관")).toBeInTheDocument()
+})
+
+test("a one-time scenario failure is retried, not cached", async () => {
+  stub({ p20FailsOnce: true })
+  render(<Simulator />)
+  await screen.findByText("620")
+  press("아시아 프리미엄", "+$20")
+  expect(await screen.findByText("이 시나리오 자료를 불러오지 못했습니다")).toBeInTheDocument()
+  press("아시아 프리미엄", "+$0")
+  await screen.findByText("620")
+  press("아시아 프리미엄", "+$20")
+  expect(await screen.findByText("580")).toBeInTheDocument()
+})
+
+test("phone summary above the controls shows the current result", async () => {
+  stub()
+  render(<Simulator />)
+  await screen.findByText("620")
+  expect(screen.getByTestId("sim-summary")).toHaveTextContent("A안 P95 620억 · 헤지 없음 1,700억 · 1,000억 초과 0.4%")
 })
