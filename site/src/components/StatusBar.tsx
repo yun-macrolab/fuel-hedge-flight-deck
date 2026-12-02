@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { NumberTicker } from "@/components/magicui/number-ticker"
 import { fmtNumber, fmtSigned, isStale } from "@/lib/format"
 import type { Market } from "@/lib/market"
-import { canAnimate } from "@/lib/motion"
+import { canAnimate, TICKER_SPRING } from "@/lib/motion"
 
 interface Reading {
   value: number
@@ -25,9 +25,6 @@ interface Item {
   note?: string
 }
 
-// 원본보다 덜 감쇠된 스프링: 1~2초 안에 정확한 값에 멈추고 넘치지 않는다(감쇠비 약 1.1)
-const SPRING = { stiffness: 120, damping: 24 }
-
 function Value({ r, animate }: { r: Reading; animate: boolean }) {
   const unit = <span className="ml-0.5 text-[0.7rem] text-dim">{r.unit}</span>
   if (r.signed) {
@@ -46,7 +43,7 @@ function Value({ r, animate }: { r: Reading; animate: boolean }) {
     <span className="whitespace-nowrap">
       {r.prefix && <span className="text-dim">{r.prefix}</span>}
       {animate ? (
-        <NumberTicker value={r.value} decimalPlaces={r.digits} {...SPRING} aria-label={text} className="tracking-normal text-ink dark:text-ink" />
+        <NumberTicker value={r.value} decimalPlaces={r.digits} {...TICKER_SPRING} aria-label={text} className="tracking-normal text-ink dark:text-ink" />
       ) : (
         <span className="tabular-nums">{text}</span>
       )}
