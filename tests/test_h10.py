@@ -49,3 +49,8 @@ def test_fetch_h10_krw_sends_project_user_agent():
 
     fetch_h10_krw(5, opener=opener)
     assert seen["ua"] == USER_AGENT == "fuel-hedge-flight-deck/0.1"
+
+
+def test_parse_h10_krw_skips_non_finite_values():
+    text = FIXTURE.read_text(encoding="utf-8").replace("1342.4100", "NaN").replace("1343.1200", "inf")
+    assert parse_h10_krw(text) == []

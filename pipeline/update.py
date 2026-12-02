@@ -24,7 +24,8 @@ IATA_SOURCE = "© S&P Global (Platts), via IATA Jet Fuel Price Monitor"
 
 
 def _write_json(path: Path, obj: object) -> None:
-    text = json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
+    # NaN·Infinity는 브라우저가 못 읽는 JSON이 된다. 문자열을 먼저 만들어, 실패하면 파일을 건드리지 않는다
+    text = json.dumps(obj, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
     path.write_bytes(text.encode("utf-8"))
 
 

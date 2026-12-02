@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import urllib.request
 
 from pipeline import USER_AGENT
@@ -35,9 +36,11 @@ def parse_h10_krw(csv_text: str) -> list[tuple[str, float]]:
         if not raw or raw == "ND":
             continue
         try:
-            out.append((r[0].strip(), float(raw)))
+            x = float(raw)
         except ValueError:
             continue
+        if math.isfinite(x):
+            out.append((r[0].strip(), x))
     return sorted(out)
 
 

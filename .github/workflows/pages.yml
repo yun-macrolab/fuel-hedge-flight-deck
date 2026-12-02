@@ -79,8 +79,9 @@ jobs:
       - run: npm --prefix site ci
       - run: npm --prefix site test -- --run
       - run: npm --prefix site run build
-      - name: 권리 검사(배포본)
+      - name: 권리 검사(저장소 전체·배포본)
         run: |
+          python -m pipeline.rights_check --repo
           python -m pipeline.rights_check site/public/data
           python -m pipeline.rights_check site/dist/data
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

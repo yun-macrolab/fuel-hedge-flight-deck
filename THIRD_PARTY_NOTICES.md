@@ -245,7 +245,7 @@ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
    limitations under the License.
 ```
 
-## 그 밖에 빌드에 묶이는 라이브러리(MIT)
+## 그 밖에 빌드에 묶이는 라이브러리(MIT·0BSD)
 
 | 라이브러리 | 버전 | 저작권 표기 |
 |---|---|---|
@@ -253,6 +253,8 @@ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
 | motion(motion-dom, motion-utils, framer-motion 포함) | 14.14.0 | Copyright (c) 2024 Motion B.V. / Copyright (c) 2018 Framer B.V. |
 | clsx | 2.1.1 | Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com) |
 | tailwind-merge | 3.7.3 | Copyright (c) 2021 Dany Castillo |
+| fancy-canvas(Lightweight Charts가 씀) | 2.1.0 | MIT. 배포 패키지에 저작권 문구가 없어 package.json의 라이선스 표기(MIT)를 따름 |
+| tslib(Lightweight Charts가 씀) | 2.9.1 | 0BSD, Copyright (c) Microsoft Corporation. |
 
 각 라이브러리의 MIT 라이선스 전문은 위 Magic UI 항목의 전문과 같은 문구입니다(저작권 표기만 다름).
 

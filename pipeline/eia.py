@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import math
 import urllib.parse
 import urllib.request
 
@@ -31,9 +32,10 @@ def _to_float(v: object) -> float | None:
     if v is None or isinstance(v, bool):
         return None
     try:
-        return float(v)  # type: ignore[arg-type]
+        x = float(v)  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return None
+    return x if math.isfinite(x) else None  # 'NaN'·'Infinity' 문자열도 float()는 받아 준다
 
 
 def parse_eia(payload: dict) -> dict[str, list[tuple[str, float]]]:

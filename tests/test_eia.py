@@ -61,3 +61,12 @@ def test_fetch_eia_returns_empty_list_for_requested_series_missing_from_response
 
     assert fetch_eia("K", "2026-11-01", opener=opener) == {
         "EER_EPJK_PF4_RGC_DPG": [], "RBRTE": [], "RWTC": []}
+
+
+def test_parse_eia_skips_non_finite_values():
+    payload = {"response": {"data": [
+        {"period": "2026-11-24", "series": "RBRTE", "value": "NaN"},
+        {"period": "2026-11-23", "series": "RBRTE", "value": "Infinity"},
+        {"period": "2026-11-22", "series": "RBRTE", "value": "-inf"},
+        {"period": "2026-11-21", "series": "RBRTE", "value": "90"}]}}
+    assert parse_eia(payload) == {"RBRTE": [("2026-11-21", 90.0)]}

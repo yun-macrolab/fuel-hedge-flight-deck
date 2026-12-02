@@ -8,9 +8,9 @@
 
 ## 한눈에 보기
 
-- **무엇을 하나** — 맨 위 시뮬레이터(준비 중)가 헤지 구조별로 "낸 비용과 막은 범위"를 보여 주고, 그 아래 상태 바와 차트가 항공유·Brent 시세, 둘의 차이, 원/달러, 항공유 원화 환산(원/L)을 관측일과 함께 보여 줍니다. 7일 넘게 지난 값에는 '오래됨'이 붙습니다.
+- **무엇을 하나** — 맨 위 시뮬레이터(준비 중)가 헤지 구조별로 "낸 비용과 막은 범위"를 보여 주고, 그 아래 상태 바와 차트가 항공유·Brent 시세, 둘의 차이, 원/달러, 항공유 원화 환산(원/L)을 관측일과 함께 보여 줍니다. 두 자료 모두 주 1회 공표라 정상 지연이 있어, 그보다 늦은 값(관측일이 EIA는 10일, H.10은 14일 넘게 지남 — 수집이 멈췄다는 뜻)에 '오래됨'이 붙습니다.
 - **어떻게 도나** — Python 표준 라이브러리 스크립트(`pipeline/`)가 EIA·H.10을 받아 `site/public/data/market.json`을 만들고, React 정적 페이지(`site/`)가 그 파일을 읽습니다. GitHub Actions가 매주 목요일 08:00 KST(EIA 수요일 공표 뒤)에 갱신·테스트·권리 검사·배포를 한 번에 돌립니다. 갱신이 실패하면 직전 시세를 그대로 두고 `status.json`에 실패를 적습니다.
-- **데이터 권리** — 재배포가 허용된 공개 자료(EIA, 연준)만 저장합니다. MOPS(Platts)·CME·ICE·FRED·IndexMundi 값은 싣지 않고, `pipeline/rights_check.py`가 배포 전마다 파일을 검사합니다. IATA 자료는 서면 동의를 받기 전까지 링크만 둡니다.
+- **데이터 권리** — 재배포가 허용된 공개 자료(EIA, 연준)만 저장합니다. MOPS(Platts)·CME·ICE·FRED·IndexMundi 값은 싣지 않고, `pipeline/rights_check.py`가 커밋 전(git 훅)과 배포 전(CI)마다 저장소 전체와 데이터 폴더를 검사합니다. 스프레드시트 같은 모델 입력 파일은 저장소에 올리지 않습니다. IATA 자료는 서면 동의를 받기 전까지 링크만 둡니다.
 - **AI와 나눈 일** — 무엇을 보여 줄지(시뮬레이터를 맨 위에, 제주항공 실명, IATA는 동의 전 꺼둠), 공개 범위와 결과 검수는 운영자가 정했고, 설계 문서·코드·테스트는 주로 Claude Code로 작성했습니다. 시뮬레이터 모델은 팀 피치북에서 운영자가 맡은 부분을 옮겨 올 예정입니다.
 - **바로가기** — [데이터 출처](#데이터-출처) · [IATA 스위치](#iata-스위치) · [직접 돌려 보기](#직접-돌려-보기) · [설계 문서](docs/superpowers/specs/2026-12-02-fuel-hedge-flight-deck-design.md) · [제3자 고지](THIRD_PARTY_NOTICES.md)
 
@@ -45,6 +45,8 @@ python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # Window
 python -m pytest -q
 EIA_API_KEY=<내 키> python -m pipeline.update --out site/public/data
 python -m pipeline.rights_check site/public/data
+python -m pipeline.rights_check --repo     # 저장소 전체(git ls-files)
+git config core.hooksPath .githooks        # 커밋 전마다 저장소 전체 권리 검사(한 번만)
 
 # 화면
 npm --prefix site ci

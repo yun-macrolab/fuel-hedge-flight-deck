@@ -101,3 +101,12 @@ def test_iata_on_failure_keeps_previous_file(tmp_path):
     rc = run_update(tmp_path, {"EIA_API_KEY": "K", "IATA_ENABLED": "true"}, NOW, fetchers([], iata=RuntimeError("x")))
     assert rc == 1 and read(tmp_path / "iata.json") == {"prev": 1}
     assert read(tmp_path / "status.json")["feeds"]["iata"] == "failed"
+
+
+def test_write_json_refuses_non_finite_and_leaves_no_file(tmp_path):
+    import pytest
+    from pipeline.update import _write_json
+    target = tmp_path / "market.json"
+    with pytest.raises(ValueError):
+        _write_json(target, {"latest": {"jet": {"usd_bbl": float("nan")}}})
+    assert not target.exists()
