@@ -2,7 +2,7 @@
 
 ## Magic UI
 
-`site/src/components/magicui/`의 파일(number-ticker, grid-pattern)은 Magic UI(https://magicui.design, https://github.com/magicuidesign/magicui) 레지스트리에서 복사했습니다.
+`site/src/components/magicui/`의 파일(number-ticker, grid-pattern, animated-beam)은 Magic UI(https://magicui.design, https://github.com/magicuidesign/magicui) 레지스트리에서 복사했습니다.
 
 ```
 MIT License
