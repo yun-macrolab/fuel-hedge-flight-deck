@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { Altimeter } from "@/components/Altimeter"
+import { Checklist } from "@/components/Checklist"
 import { Footer } from "@/components/Footer"
 import { IataCard } from "@/components/IataCard"
 import { PriceChart } from "@/components/PriceChart"
@@ -42,6 +43,7 @@ export default function App({ today = new Date() }: { today?: Date }) {
         </Suspense>
         <Replay2026 />
         {market && <PriceChart market={market} />}
+        <Checklist />
         <IataCard iata={iata} />
       </main>
       <Footer market={market ?? null} />
