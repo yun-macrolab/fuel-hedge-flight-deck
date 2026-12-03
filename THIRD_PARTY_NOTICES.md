@@ -264,6 +264,9 @@ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/
 |---|---|---|
 | 미국 에너지정보청(EIA) 현물가 — 걸프연안 항공유 `EER_EPJK_PF4_RGC_DPG`, Brent `RBRTE`, WTI `RWTC` | 미국 정부 저작물(퍼블릭 도메인). 출처 표기 | `site/public/data/market.json`에 저장·게시, 출처와 조회일 표기 |
 | EIA 단기 에너지 전망(STEO) 2026년 11월호 — 항공유(정유사 재판매가) 월별 전망 `JKTCUUS` | 미국 정부 저작물(퍼블릭 도메인). 출처 표기 | `model/data/steo_2026-11.json`에 18개월 값 저장, 시뮬레이터 선도경로(화면 '숫자의 조건'에 표기) |
+| 제주항공 유류할증료 공지(발권월별 한국 출발 6구간 USD·국내선 KRW) | 항공사 공개 공지, 출처 표기 | `model/data/surcharge_notices.csv`(공지 URL 포함), 고도계·2026 재현 |
+| 제주항공 DART 분기·반기 보고서 항공유 매입액(별도) | 공시 자료, 출처 표기 | `model/data/dart_fuel_2026.json`(접수번호 포함), 2026 재현 |
+| 항공정보포털 노선별·항공사별 여객 통계 | 공개 통계, 출처 표기 | `model/data/pax_2026.json`(월별 집계), 2026 재현 |
 | 연준 H.10 원/달러 정오 매입률 `RXI_N.B.KO` | 연준 공개 통계. 출처 표기 | 같은 파일에 저장·게시 |
 | IATA Jet Fuel Price Monitor(데이터 © S&P Global Platts) | 다른 웹사이트 사용은 IATA 사전 서면 동의 필요 | 동의 전에는 링크만. 수집 기능은 `IATA_ENABLED`가 꺼져 있으면 접속하지도 저장하지도 않음 |
 | IndexMundi | 재게시 금지 | 쓰지 않음(원천이 EIA라 EIA로 대체) |

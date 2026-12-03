@@ -1,3 +1,4 @@
 pytest>=8
-numpy>=2.1
+# 시드 고정 기준값 테스트가 난수 흐름에 기대므로 고정(바꾸면 tests/fixtures/model_golden.json도 다시 만들 것)
+numpy==2.5.5
 openpyxl>=3.1

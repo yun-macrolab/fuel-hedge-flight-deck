@@ -97,8 +97,8 @@ export function LagRoute() {
         <Node nodeRef={c} title="탑승월" sub="발권 뒤 평균 약 1.6개월" />
         {beams && (
           <>
-            <AnimatedBeam containerRef={box} fromRef={a} toRef={b} pathColor="#1f2937" gradientStartColor="#5eead4" gradientStopColor="#fbbf24" duration={4} />
-            <AnimatedBeam containerRef={box} fromRef={b} toRef={c} pathColor="#1f2937" gradientStartColor="#fbbf24" gradientStopColor="#5eead4" duration={4} delay={1} />
+            <AnimatedBeam containerRef={box} fromRef={a} toRef={b} pathColor="#64748b" pathOpacity={0.35} gradientStartColor="#5eead4" gradientStopColor="#fbbf24" duration={4} />
+            <AnimatedBeam containerRef={box} fromRef={b} toRef={c} pathColor="#64748b" pathOpacity={0.35} gradientStartColor="#fbbf24" gradientStopColor="#5eead4" duration={4} delay={1} />
           </>
         )}
         {!beams && <div aria-hidden className="absolute left-0 right-0 top-1/2 -z-0 hidden border-t border-dashed border-line sm:block" />}
