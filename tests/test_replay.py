@@ -55,6 +55,34 @@ def test_check_detects_stale_output(tmp_path):
     assert main(["--out", str(out)]) == 0
     assert main(["--check", "--out", str(out)]) == 0
     obj = json.loads(out.read_text(encoding="utf-8"))
-    obj["quarters"][0]["gap_krw"] += 1
+    obj["quarters"][0]["gap_hi"] += 1
     out.write_text(json.dumps(obj), encoding="utf-8")
     assert main(["--check", "--out", str(out)]) == 1
+
+
+# --- 최종 리뷰 Critical 1: 할증료는 항공권 출발지 기준 — 한국에서 산 왕복표의 귀국편도 한국 금액. 수입·갭을 범위로 ---
+MONTHS_Q1 = ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"]
+
+
+def test_upper_bound_counts_korea_arrivals():
+    notices = {m: {"zone_usd": [10] * 6, "dom_krw_net": 0} for m in MONTHS_Q1}
+    pax = {"2026-01": {"zones": [100, 0, 0, 0, 0, 0], "zones_arr": [50, 0, 0, 0, 0, 0], "unclassified": 0, "domestic": 0}}
+    fx = {"2026-01": 1000.0}
+    lo = monthly_revenue(pax, notices, fx, W)
+    hi = monthly_revenue(pax, notices, fx, W, legs="both")
+    assert lo["2026-01"] == pytest.approx(100 * 10 * 1000.0)            # 가중 합 = 1
+    assert hi["2026-01"] == pytest.approx(150 * 10 * 1000.0)
+
+
+def test_replay_reports_revenue_and_gap_ranges():
+    notices = {m: {"zone_usd": [10] * 6, "dom_krw_net": 1000} for m in MONTHS_Q1}
+    pax = {m: {"zones": [1000, 0, 0, 0, 0, 0], "zones_arr": [800, 0, 0, 0, 0, 0], "unclassified": 0, "domestic": 100} for m in MONTHS_Q1[4:]}
+    fx = {m: {"mean": 1400.0, "obs": 20} for m in ["2025-12"] + MONTHS_Q1[4:]}
+    out = replay_from(dart={"1Q": 50_000, "H1": 90_000, "9M": 120_000, "filings": {}, "url": ""}, pax=pax, notices=notices,
+                      inputs={"usgc": {"2025-12": {"mean": 80.0}}, "fx": fx}, weights=W, gap=GAP)
+    q1 = out["quarters"][0]
+    assert q1["surcharge_lo"] < q1["surcharge_hi"]
+    assert q1["gap_lo"] == pytest.approx(q1["fuel_krw"] - q1["surcharge_hi"], abs=0.11)
+    assert q1["gap_hi"] == pytest.approx(q1["fuel_krw"] - q1["surcharge_lo"], abs=0.11)
+    text = " ".join(out["assumptions"])
+    assert "항공권" in text and "귀국" in text and "현지 통화" not in text

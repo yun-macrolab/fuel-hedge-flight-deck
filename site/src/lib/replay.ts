@@ -5,8 +5,10 @@ export interface ReplayQuarter {
   fuel_usd_k: number
   fx_q: number | null
   fuel_krw: number | null
-  surcharge_krw: number | null
-  gap_krw: number | null
+  surcharge_lo: number | null // 할증료 수입 하한(한국 출발 여객만)
+  surcharge_hi: number | null // 상한(한국 도착 여객도 한국 출발 금액)
+  gap_lo: number | null // 연료비 − 수입 상한
+  gap_hi: number | null // 연료비 − 수입 하한
   a_receipt: Record<string, number> | null
 }
 

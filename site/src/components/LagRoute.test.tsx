@@ -52,3 +52,10 @@ test("without one of the files there is no example sentence", async () => {
   expect(await screen.findByText(/급등 직후 몇 달/)).toBeInTheDocument()
   expect(screen.queryByTestId("lag-example")).toBeNull()
 })
+
+test("the fall case says the surcharge stays at a higher stage, not above fuel cost", () => {
+  stub()
+  render(<LagRoute />)
+  expect(screen.getByText(/높은 단계에 한동안 머문다/)).toBeInTheDocument()
+  expect(screen.queryByText(/할증료가 연료비보다 높다/)).toBeNull()
+})

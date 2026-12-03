@@ -5,8 +5,9 @@ import { Replay2026 } from "./Replay2026"
 afterEach(() => vi.unstubAllGlobals())
 
 // 지어낸 숫자
+// 할증료 수입은 하한(한국 출발만)~상한(한국 도착 포함) 범위, 갭은 그 반대 범위
 const q = (quarter: string, fuel: number, sur: number, a: [number, number, number]) => ({
-  quarter, fuel_usd_k: 1, fx_q: 1400, fuel_krw: fuel, surcharge_krw: sur, gap_krw: fuel - sur,
+  quarter, fuel_usd_k: 1, fx_q: 1400, fuel_krw: fuel, surcharge_lo: sur, surcharge_hi: sur * 2, gap_lo: fuel - sur * 2, gap_hi: fuel - sur,
   a_receipt: { "0": a[0], "20": a[1], "40": a[2] },
 })
 const REPLAY = {
@@ -31,6 +32,12 @@ test("quarter board with the disclaimer, estimate badge and ranges", async () =>
   expect(within(table).getByText("100억")).toBeInTheDocument()            // 범위가 한 값이면 하나만
   expect(within(table).getByText("1,500억").closest("tr")).toHaveAttribute("data-status", "up")   // 갭이 전 분기보다 커짐
   expect(within(table).getByText("1,600억").closest("tr")).toHaveAttribute("data-status", "down")
+  // 수입·갭은 범위, 비고 칸 ▲▼, A안 열은 (추정), 캡션은 프리미엄 미차감
+  expect(within(table).getByText("300억~600억")).toBeInTheDocument()
+  expect(within(table).getByText("400억~700억")).toBeInTheDocument()
+  expect(within(table).getByText("1,500억").closest("tr")).toHaveTextContent("▲")
+  expect(within(table).getByRole("columnheader", { name: "A안이었다면(추정)" })).toBeInTheDocument()
+  expect(screen.getByText(/선지급 프리미엄 미차감/)).toBeInTheDocument()
 })
 
 test("conditions and sources are listed", async () => {

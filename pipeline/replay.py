@@ -40,8 +40,9 @@ def quarters_from_dart(dart: Mapping) -> dict[str, int]:
     return {"1Q26": int(dart["1Q"]), "2Q26": int(dart["H1"]) - int(dart["1Q"]), "3Q26": int(dart["9M"]) - int(dart["H1"])}
 
 
-def monthly_revenue(pax: Mapping, notices: Mapping, fx: Mapping, weights: Sequence[float]) -> dict[str, float]:
+def monthly_revenue(pax: Mapping, notices: Mapping, fx: Mapping, weights: Sequence[float], legs: str = "dep") -> dict[str, float]:
     """탑승월 m 할증료 수입(원) = Σₖ wₖ × [Σ구간 여객 × 발권월(m−k) USD × FX(m) + 국내선 여객 × 발권월(m−k) 공급가액].
+    legs="dep": 한국 출발 여객만(하한). legs="both": 한국 도착 여객도 한국 출발 금액(한국에서 산 왕복표의 귀국편, 상한).
     거리구간 미분류 여객은 넣지 않는다."""
     out = {}
     for m, p in pax.items():
@@ -52,7 +53,8 @@ def monthly_revenue(pax: Mapping, notices: Mapping, fx: Mapping, weights: Sequen
             n = notices.get(_prev(m, k))
             if n is None:
                 break
-            intl = sum(z * u for z, u in zip(p["zones"], n["zone_usd"])) * fx[m]
+            zones = p["zones"] if legs == "dep" else [d + a for d, a in zip(p["zones"], p.get("zones_arr", [0] * 6))]
+            intl = sum(z * u for z, u in zip(zones, n["zone_usd"])) * fx[m]
             dom = (p.get("domestic") or 0) * n["dom_krw_net"]
             total += w * (intl + dom)
         else:
@@ -89,6 +91,7 @@ def replay_from(dart: Mapping, pax: Mapping, notices: Mapping, inputs: Mapping, 
     fx_m = _mean_map(inputs["fx"])
     usgc_m = _mean_map(inputs["usgc"])
     rev = monthly_revenue(pax, notices, fx_m, weights)
+    rev_hi = monthly_revenue(pax, notices, fx_m, weights, legs="both")
     fuel_q = quarters_from_dart(dart)
     rec, strikes = a_receipts(usgc_m, fx_m, gap) if TRADE_MONTH in usgc_m and TRADE_MONTH in fx_m else ({}, {})
     quarters = []
@@ -96,19 +99,24 @@ def replay_from(dart: Mapping, pax: Mapping, notices: Mapping, inputs: Mapping, 
         obs = [(inputs["fx"][m]["mean"], inputs["fx"][m].get("obs", 1)) for m in ms if m in inputs["fx"] and inputs["fx"][m].get("mean")]
         fx_q = sum(v * n for v, n in obs) / sum(n for _, n in obs) if obs else None
         fuel_krw = fuel_q[q] * 1000 * fx_q / 1e8 if fx_q else None
-        sur = sum(rev[m] for m in ms) / 1e8 if all(m in rev for m in ms) else None
+        lo = sum(rev[m] for m in ms) / 1e8 if all(m in rev for m in ms) else None
+        hi = sum(rev_hi[m] for m in ms) / 1e8 if all(m in rev_hi for m in ms) else None
+        both = fuel_krw is not None and lo is not None and hi is not None
         quarters.append({"quarter": q, "fuel_usd_k": fuel_q[q], "fx_q": round(fx_q, 2) if fx_q else None,
                          "fuel_krw": round(fuel_krw, 1) if fuel_krw is not None else None,
-                         "surcharge_krw": round(sur, 1) if sur is not None else None,
-                         "gap_krw": round(fuel_krw - sur, 1) if fuel_krw is not None and sur is not None else None,
+                         "surcharge_lo": round(lo, 1) if lo is not None else None, "surcharge_hi": round(hi, 1) if hi is not None else None,
+                         "gap_lo": round(fuel_krw - hi, 1) if both else None, "gap_hi": round(fuel_krw - lo, 1) if both else None,
                          "a_receipt": {p: rec[p][q] for p in rec} if rec else None})
-    unclassified = sum(p.get("unclassified", 0) for m, p in pax.items() if m <= "2026-09")
+    unclassified = sum(p.get("unclassified", 0) + p.get("unclassified_arr", 0) for m, p in pax.items() if m <= "2026-09")
     assumptions = [
         "가정 기반 재현이지 실제 손익 아님.",
         "연료비: 제주항공 별도 기준 항공유 매입액(DART 누적 공시를 분기로 나눔: 2Q = 반기 − 1Q, 3Q = 9M − 반기)을 연준 H.10 분기 평균 환율로 원화 환산. 4분기는 공시 전이라 1~3분기만.",
         f"할증료 수입 추정: 탑승월 여객 × 발권월 공지 금액. 발권 코호트 가중 {'/'.join(f'{w:.2f}' for w in weights)}(같은 달~4개월 전 발권, 팀 조사 D). "
-        "국제선은 한국 출발 여객 × 한국 출발 6구간 USD × 그 달 H.10 환율, 국내선은 여객 × 공급가액(부가세 제외).",
-        f"해외 출발 여객이 내는 할증료(현지 통화)와 거리구간을 정할 수 없는 노선의 한국 출발 여객 {unclassified:,}명(1~9월)은 넣지 않아 수입이 실제보다 적게 잡힌다.",
+        "국내선은 여객 × 공급가액(부가세 제외), 국제선은 6구간 USD × 그 달 H.10 환율.",
+        "국제선 할증료는 항공권의 출발지 기준이라 한국에서 산 왕복표는 귀국편도 한국 출발 금액을 낸다. 여객 통계로는 한국 도착 여객 중 "
+        "한국에서 산 표와 해외에서 산 표를 나눌 수 없어 범위로 보인다: 하한 = 한국 출발 여객만, 상한 = 한국 도착 여객도 한국 출발 금액(시뮬레이터와 같은 기준). "
+        "남는 갭은 그 반대(상한 수입이면 갭 하한).",
+        f"거리구간을 정할 수 없는 노선의 국제선 여객 {unclassified:,}명(1~9월, 출발·도착 합)은 넣지 않았다.",
         "실제 여객 수를 쓰므로 수요 반응(할증료가 오르면 여객이 줄어드는 효과)은 이미 반영돼 있다.",
     ]
     if strikes:
@@ -126,7 +134,7 @@ def replay_from(dart: Mapping, pax: Mapping, notices: Mapping, inputs: Mapping, 
         {"label": "연준 H.10 원/달러", "url": "https://www.federalreserve.gov/releases/h10/"},
     ]
     return {"schema": 1, "quarters": quarters, "strikes": strikes, "assumptions": assumptions, "sources": sources,
-            "monthly_surcharge_krw": {m: round(v / 1e8, 1) for m, v in sorted(rev.items())}}
+            "monthly_surcharge_krw": {m: [round(v / 1e8, 1), round(rev_hi[m] / 1e8, 1)] for m, v in sorted(rev.items()) if m in rev_hi}}
 
 
 def _notices(csv_path: Path) -> dict:

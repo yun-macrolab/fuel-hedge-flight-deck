@@ -19,7 +19,7 @@ export const CHECKLIST: CheckGroup[] = [
     group: "회계",
     items: [
       {
-        text: "콜옵션의 내재가치만 위험회피수단으로 지정할 수 있다(내재가치와 시간가치를 나눠 내재가치 변동만 지정).",
+        text: "위험회피수단은 원칙적으로 옵션 전체로 지정하지만, 예외로 내재가치와 시간가치를 나눠 내재가치 변동만 지정할 수 있다.",
         source: { label: "K-IFRS 1109·IFRS 9 문단 6.2.4(a)", url: IFRS9 },
       },
       {
@@ -48,11 +48,11 @@ export const CHECKLIST: CheckGroup[] = [
         source: { label: "자본시장법 제166조의2 ① 1호", url: LAW },
       },
       {
-        text: "위험회피 목적의 요건: 위험회피대상(예상 연료 매입)을 보유하거나 보유할 예정이고, 계약 기간 중 파생상품 손익이 대상의 손익 범위를 넘지 않을 것. 콜 명목이 예상 구매량 이내면 맞는다.",
+        text: "위험회피 목적의 요건: 위험회피대상(예상 연료 매입)을 보유하거나 보유할 예정이고, 계약 기간 중 파생상품 손익이 대상의 손익 범위를 넘지 않을 것. 콜 명목을 예상 구매량 이내로 두는 것이 일반적인 충족 방식이고, 최종 확인은 거래 금융회사가 한다.",
         source: { label: "시행령 제186조의2", url: DECREE },
       },
       {
-        text: "풋을 파는 B안은 수요가 크게 꺾여 연료 구매가 줄면 풋 지급이 대상 손익 범위를 넘을 수 있다. 명목을 그 달 확정 소비 이내로 줄이는 조항이 필요하다(팀 모델 v4c의 수요 급감 스트레스).",
+        text: "풋을 파는 B안은 수요가 크게 꺾여 연료 구매가 줄면 풋 지급이 대상 손익 범위를 넘을 위험이 있다. 명목을 그 달 확정 소비 이내로 줄이는 조항을 검토할 만하다(팀 모델 v4c의 수요 급감 스트레스).",
         source: { label: "시행령 제186조의2 제2호", url: DECREE },
       },
       {
@@ -77,12 +77,12 @@ export const CHECKLIST: CheckGroup[] = [
         source: { label: "하나은행 장외파생상품거래 기본계약서", url: "https://image.kebhana.com/cont/download/menu/menu08/notice_211001_01.pdf" },
       },
       {
-        text: "내규·이사회 승인: 헤지 목적·대상·비율 상한·상품 범위·상대방 한도·보고 체계를 내규로 정하고 승인받는다. 위험회피회계를 쓰려면 같은 내용을 시작 시점에 문서로 남긴다.",
+        text: "내규·이사회 등 회사 절차: 헤지 목적·대상·비율 상한·상품 범위·상대방 한도·보고 체계를 내규로 정하고 회사 절차에 따라 승인받는다. 위험회피회계를 쓰려면 같은 내용을 시작 시점에 문서로 남겨야 한다(기준서 요건은 문서화).",
         source: { label: "IFRS 9 문단 6.4.1(b)", url: IFRS9 },
       },
       {
         text: "체결과 확인: 전화·메신저로 조건을 합의하면 거래가 성립하고, 거래확인서에 평균가격 정산 조건(2005 ISDA Commodity Definitions 용어)을 적는다.",
-        source: { label: "2005 ISDA Commodity Definitions", url: "https://www.isda.org/book/2005-isda-commodity-definitions/" },
+        source: { label: "ISDA 문서 목록(2005 ISDA Commodity Definitions 등)", url: "https://www.isda.org/category/documentation/" },
       },
       {
         text: "일정: 콜 매입만이면 내부 준비를 포함해 약 6~12주로 가정한다. ISDA 조사에 따르면 기본계약 협상만 수 주에서 수 개월이 걸린다.",

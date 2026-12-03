@@ -5,32 +5,39 @@ import { loadReplay, type Replay, type ReplayQuarter } from "@/lib/replay"
 
 const eok = (v: number | null) => (v === null ? "—" : `${fmtNumber(Math.round(v), 0)}억`)
 
+function span(lo: number | null, hi: number | null): string {
+  if (lo === null || hi === null) return "—"
+  return Math.round(lo) === Math.round(hi) ? eok(hi) : `${eok(lo)}~${eok(hi)}`
+}
+
 function range(a: Record<string, number> | null): string {
   if (!a) return "—"
   const vals = Object.values(a)
-  const lo = Math.min(...vals)
-  const hi = Math.max(...vals)
-  return Math.round(lo) === Math.round(hi) ? eok(hi) : `${eok(lo)}~${eok(hi)}`
+  return span(Math.min(...vals), Math.max(...vals))
 }
 
 const COLUMNS: BoardColumn[] = [
   { key: "q", label: "분기", chars: 4 },
   { key: "fuel", label: "연료비", chars: 6, align: "right" },
-  { key: "sur", label: "할증료 수입", chars: 6, align: "right" },
-  { key: "gap", label: "남는 갭", chars: 6, align: "right" },
+  { key: "sur", label: "할증료 수입", chars: 11, align: "right" },
+  { key: "gap", label: "남는 갭", chars: 11, align: "right" },
   { key: "fx", label: "환율", chars: 5, align: "right", phone: "hide" },
-  { key: "a", label: "A안이었다면", chars: 10, align: "right" },
+  { key: "a", label: "A안이었다면(추정)", chars: 10, align: "right" },
+  { key: "note", label: "비고", chars: 2 },
 ]
 
 function rows(qs: ReplayQuarter[]): BoardRow[] {
   return qs.map((q, i) => {
     const prev = qs[i - 1]
     const status: BoardRow["status"] =
-      prev && q.gap_krw !== null && prev.gap_krw !== null ? (q.gap_krw > prev.gap_krw ? "up" : q.gap_krw < prev.gap_krw ? "down" : undefined) : undefined
+      prev && q.gap_hi !== null && prev.gap_hi !== null ? (q.gap_hi > prev.gap_hi ? "up" : q.gap_hi < prev.gap_hi ? "down" : undefined) : undefined
     return {
       id: q.quarter,
       status,
-      cells: { q: q.quarter, fuel: eok(q.fuel_krw), sur: eok(q.surcharge_krw), gap: eok(q.gap_krw), fx: q.fx_q ? fmtNumber(Math.round(q.fx_q), 0) : "—", a: range(q.a_receipt) },
+      cells: {
+        q: q.quarter, fuel: eok(q.fuel_krw), sur: span(q.surcharge_lo, q.surcharge_hi), gap: span(q.gap_lo, q.gap_hi),
+        fx: q.fx_q ? fmtNumber(Math.round(q.fx_q), 0) : "—", a: range(q.a_receipt), note: status === "up" ? "▲" : status === "down" ? "▼" : "",
+      },
     }
   })
 }
@@ -45,15 +52,19 @@ function Bars({ qs }: { qs: ReplayQuarter[] }) {
           <span className="font-mono">{q.quarter}</span>
           <div className="space-y-0.5">
             <div className="h-2 rounded-sm bg-dim/40" style={{ width: w(q.fuel_krw) }} />
-            <div className="h-2 rounded-sm bg-mint/70" style={{ width: w(q.surcharge_krw) }} />
-            <div className="h-2 rounded-sm bg-amber/70" style={{ width: w(q.gap_krw) }} />
+            <div className="relative h-2 rounded-sm bg-mint/25" style={{ width: w(q.surcharge_hi) }}>
+              <div className="absolute inset-y-0 left-0 rounded-sm bg-mint/70" style={{ width: q.surcharge_hi ? `${((q.surcharge_lo ?? 0) / q.surcharge_hi) * 100}%` : "0%" }} />
+            </div>
+            <div className="relative h-2 rounded-sm bg-amber/25" style={{ width: w(q.gap_hi) }}>
+              <div className="absolute inset-y-0 left-0 rounded-sm bg-amber/70" style={{ width: q.gap_hi ? `${((q.gap_lo ?? 0) / q.gap_hi) * 100}%` : "0%" }} />
+            </div>
           </div>
         </div>
       ))}
       <p className="flex flex-wrap gap-x-3 pt-1 text-[0.7rem] text-dim">
         <span><span className="mr-1 inline-block h-2 w-3 rounded-sm bg-dim/40 align-middle" />연료비</span>
-        <span><span className="mr-1 inline-block h-2 w-3 rounded-sm bg-mint/70 align-middle" />할증료 수입 추정</span>
-        <span><span className="mr-1 inline-block h-2 w-3 rounded-sm bg-amber/70 align-middle" />남는 갭</span>
+        <span><span className="mr-1 inline-block h-2 w-3 rounded-sm bg-mint/70 align-middle" />할증료 수입 추정(진한 칸 하한, 옅은 칸까지 상한)</span>
+        <span><span className="mr-1 inline-block h-2 w-3 rounded-sm bg-amber/70 align-middle" />남는 갭(진한 칸 하한, 옅은 칸까지 상한)</span>
       </p>
     </div>
   )
@@ -82,7 +93,7 @@ export function Replay2026() {
             title="ARRIVALS · 2026 분기 재현"
             columns={COLUMNS}
             rows={rows(data.quarters)}
-            caption="억원. 남는 갭 = 연료비 − 할증료 수입(운임 등 다른 수입으로 메워야 하는 몫). ▲ 갭이 전 분기보다 커짐. A안이었다면 = 아시아 프리미엄 +$0~+$40 범위"
+            caption="억원. 할증료 수입 = 하한(한국 출발 여객만)~상한(한국 도착 여객도 한국 출발 금액). 남는 갭 = 연료비 − 할증료 수입(운임 등 다른 수입으로 메워야 하는 몫). ▲▼ 갭 상한이 전 분기보다 커짐·줄어듦. A안이었다면 = 아시아 프리미엄 +$0~+$40 범위, 선지급 프리미엄 미차감"
           />
           <div className="space-y-3">
             <Bars qs={data.quarters} />

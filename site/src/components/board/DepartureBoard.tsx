@@ -83,7 +83,7 @@ export function DepartureBoard({ title, columns, rows, caption }: {
   }, [])
 
   return (
-    <div className="rounded-lg border border-line bg-black/80 p-3 shadow-inner">
+    <div className="overflow-x-auto rounded-lg border border-line bg-black/80 p-3 shadow-inner">
       <table ref={ref} aria-label={title} className="w-full border-separate border-spacing-y-1 font-mono text-xs sm:text-sm">
         <caption className="mb-2 text-left font-mono text-[0.7rem] tracking-[0.2em] text-amber">{title}</caption>
         <thead>
@@ -92,7 +92,7 @@ export function DepartureBoard({ title, columns, rows, caption }: {
               <th
                 key={c.key}
                 scope="col"
-                className={cn("px-1 pb-1 font-normal text-dim", c.align === "right" ? "text-right" : "text-left", phoneClass(c.phone))}
+                className={cn("px-1 pb-1 font-normal break-keep text-dim", c.align === "right" ? "text-right" : "text-left", phoneClass(c.phone))}
               >
                 {c.label}
               </th>

@@ -105,7 +105,7 @@ export function LagRoute() {
       </div>
       <p className="mt-4 text-sm leading-relaxed text-ink">
         할증료 단계는 표를 산 달(발권월)로 정해지고, 그 단계를 정하는 가격은 전전월 16일~전월 15일 평균이다. 여기에 발권에서 탑승까지
-        평균 약 1.6개월이 더해져, 급등 직후 몇 달은 이미 오른 연료비를 할증료가 따라오지 못한다. 반대로 급락하면 한동안 할증료가 연료비보다 높다.
+        평균 약 1.6개월이 더해져, 급등 직후 몇 달은 이미 오른 연료비를 할증료가 따라오지 못한다. 반대로 급락하면 할증료가 지금 유가보다 높은 단계에 한동안 머문다.
       </p>
       {ex && (
         <p data-testid="lag-example" className="mt-2 rounded border border-amber/30 bg-amber/5 px-3 py-2 text-sm leading-relaxed text-ink">

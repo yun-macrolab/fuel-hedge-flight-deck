@@ -27,3 +27,20 @@ test("renders group headings and one source link per item", () => {
   const n = CHECKLIST.reduce((s, g) => s + g.items.length, 0)
   expect(screen.getAllByRole("link")).toHaveLength(n)
 })
+
+test("accounting and legal sentences are not overstated", () => {
+  const all = CHECKLIST.flatMap((g) => g.items.map((i) => i.text))
+  const acc = CHECKLIST.find((g) => g.group === "회계")!.items[0].text
+  expect(acc).toContain("전체")
+  expect(acc).toContain("예외")
+  expect(all.some((t) => t.includes("제186조의2") || t.includes("위험회피 목적의 요건"))).toBe(true)
+  expect(all.find((t) => t.includes("위험회피 목적의 요건"))).toContain("일반적인")
+  for (const t of all) {
+    expect(t).not.toMatch(/맞는다|조항이 필요하다/)
+  }
+})
+
+test("every source link is a live page (no known-dead ISDA book url)", () => {
+  const urls = CHECKLIST.flatMap((g) => g.items.map((i) => i.source.url))
+  expect(urls).not.toContain("https://www.isda.org/book/2005-isda-commodity-definitions/")
+})
