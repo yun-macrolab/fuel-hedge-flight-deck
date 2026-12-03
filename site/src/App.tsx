@@ -3,6 +3,7 @@ import { Altimeter } from "@/components/Altimeter"
 import { Footer } from "@/components/Footer"
 import { IataCard } from "@/components/IataCard"
 import { PriceChart } from "@/components/PriceChart"
+import { Replay2026 } from "@/components/Replay2026"
 import { Simulator } from "@/components/sim/Simulator"
 import { StatusBar } from "@/components/StatusBar"
 import { loadIata, type Iata } from "@/lib/iata"
@@ -39,6 +40,7 @@ export default function App({ today = new Date() }: { today?: Date }) {
         <Suspense fallback={null}>
           <LagRoute />
         </Suspense>
+        <Replay2026 />
         {market && <PriceChart market={market} />}
         <IataCard iata={iata} />
       </main>
